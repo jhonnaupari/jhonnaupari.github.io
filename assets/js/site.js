@@ -54,6 +54,7 @@
     "proj.stack": { en: "Technologies", es: "Tecnologías" },
     "proj.results": { en: "Results & metrics", es: "Resultados y métricas" },
     "proj.limitations": { en: "Limitations", es: "Limitaciones" },
+    "proj.map": { en: "Interactive map", es: "Mapa interactivo" },
 
     "footer.tagline": {
       en: "Economist working at the intersection of finance, data and research.",
@@ -327,11 +328,38 @@
     return '<div class="proj-art"><small>' + labels[n] + "</small>" + g + "<small>" + caps[n] + "</small></div>";
   }
 
+  /* card thumbnail: real cover image if provided, else synthetic art */
+  function projThumb(p, i) {
+    if (p.cover) {
+      return '<div class="proj-art proj-art--img"><img src="' + esc(p.cover) +
+        '" alt="" loading="lazy"></div>';
+    }
+    return projArt(i);
+  }
+
+  /* detail hero: real cover image if provided, else synthetic art */
+  function projHero(p, i) {
+    if (p.cover) {
+      return '<figure class="proj-hero" data-reveal><img src="' + esc(p.cover) +
+        '" alt="' + esc(pick(p.title, lang)) + '" loading="lazy"></figure>';
+    }
+    return projArt(i);
+  }
+
+  /* embedded interactive map/demo (iframe) if the project provides one */
+  function projMap(p) {
+    if (!p.map) return "";
+    return '<section data-reveal style="margin-top:2.2rem"><h2 data-i18n="proj.map">' +
+      tr("proj.map", lang) + "</h2>" +
+      '<iframe src="' + esc(p.map) + '" title="' + esc(pick(p.title, lang)) +
+      '" loading="lazy" class="proj-embed"></iframe></section>';
+  }
+
   /* projects (home featured + full list) */
   function projectCard(p, i) {
     var href = "project.html?slug=" + encodeURIComponent(p.slug);
     return '<a class="card project-card" href="' + href + '" data-reveal style="--reveal-delay:' + (i % 3) * 0.08 + 's">' +
-        '<div>' + projArt(i) +
+        '<div>' + projThumb(p, i) +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:1rem">' +
           '<span class="tag">' + esc(pick(p.tag, lang)) + "</span>" + (p.provisional ? wipBadge() : "") +
         "</div>" +
@@ -435,7 +463,8 @@
         '<p class="lede-block">' + esc(pick(p.teaser, lang)) + "</p>" +
         (p.repo ? '<a class="btn btn-ghost" style="margin-top:1.4rem" href="' + esc(p.repo) + '" target="_blank" rel="noopener">' + tr("common.repo", lang) + ' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg></a>' : "") +
       "</div>" +
-      projArt(idx) +
+      projHero(p, idx) +
+      projMap(p) +
       (p.provisional ? '<div class="note" data-reveal style="margin-top:2rem"><strong>' + (lang === "es" ? "Proyecto en construcción." : "Project in progress.") + "</strong> " + (lang === "es" ? "El contenido es provisional y no debe considerarse final." : "Content is provisional and should not be read as final.") + "</div>" : "") +
       '<div class="content-prose" style="margin-top:2.5rem">' +
         block("proj.problem", d.problem) +

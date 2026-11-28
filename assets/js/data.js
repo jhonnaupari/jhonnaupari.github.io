@@ -157,6 +157,49 @@ window.EXPERIENCE = [
    Add the real GitHub repo URL in `repo`. */
 window.PROJECTS = [
   {
+    slug: "presupuesto-publico-peru",
+    provisional: false,
+    tag: { en: "Economics · Open data", es: "Economía · Datos abiertos" },
+    title: {
+      en: "Where does the Peruvian State spend the most per person?",
+      es: "¿Dónde gasta más el Estado peruano por habitante?"
+    },
+    teaser: {
+      en: "Mapping Peru's public spending per capita by region (2024).",
+      es: "Mapa del gasto público per cápita por región del Perú (2024)."
+    },
+    stack: ["Python", "pandas", "folium", "matplotlib", "GeoJSON"],
+    repo: "",
+    cover: "assets/img/proyectos/presupuesto-publico-peru.png",
+    map: "assets/maps/presupuesto-publico-peru.html",
+    detail: {
+      problem: {
+        en: "Every year the Peruvian State executes hundreds of billions of soles. Looking at the total is misleading (Lima always wins); the fair question is per person: in which region does the State spend the most per inhabitant?",
+        es: "Cada año el Estado peruano ejecuta cientos de miles de millones de soles. Mirar el total engaña (Lima siempre gana); la pregunta justa es por habitante: ¿en qué departamento se gasta más por cada persona?"
+      },
+      context: {
+        en: "Public spending is the State's main lever to close regional gaps. Viewing it per capita surfaces inequalities that the absolute total hides.",
+        es: "El gasto público es la principal herramienta del Estado para cerrar brechas regionales. Verlo por habitante revela desigualdades que el total absoluto esconde."
+      },
+      data: {
+        en: "MEF Open Data: quarterly executed spending (devengado) by department (~7.7 MB/year, 2014–2026), INEI 2017 Census population by department, and departmental boundaries as GeoJSON.",
+        es: "Datos Abiertos del MEF: devengado (gasto ejecutado) trimestral por departamento (~7.7 MB/año, 2014–2026), población departamental del Censo 2017 (INEI) y fronteras departamentales en GeoJSON."
+      },
+      method: {
+        en: "Reproducible Python pipeline: download the MEF data, aggregate 51,489 rows into 25 departments, join with population and compute spending per capita; interactive choropleth (folium) and ranking chart (matplotlib).",
+        es: "Pipeline reproducible en Python: descarga del devengado del MEF, agregación de 51 489 filas a 25 departamentos, unión con la población y cálculo del gasto per cápita; choropleth interactivo (folium) y ranking (matplotlib)."
+      },
+      results: {
+        en: "Of S/ 239 billion executed in 2024, spending per capita ranges from S/ 4,240 (Lambayeque) to S/ 13,568 (Moquegua): a 3.2× gap. Lima concentrates 44.8% of the absolute total but, per inhabitant, ranks only second.",
+        es: "De S/ 239 mil millones devengados en 2024, el gasto per cápita va de S/ 4 240 (Lambayeque) a S/ 13 568 (Moquegua): una brecha de 3.2×. Lima concentra el 44.8% del gasto absoluto pero, por habitante, es solo la segunda."
+      },
+      limitations: {
+        en: "'Department' reflects where the spending is executed (the executing unit's location), not necessarily who benefits: national-government spending, executed from Lima, inflates Lima. Population is from the 2017 Census. It does not measure the execution rate (devengado/PIM).",
+        es: "El 'departamento' refleja dónde se ejecuta el gasto (ubicación de la unidad ejecutora), no necesariamente a quién beneficia: el gasto del gobierno nacional, ejecutado desde Lima, infla a Lima. Se usa población del Censo 2017. No mide el % de ejecución (devengado/PIM)."
+      }
+    }
+  },
+  {
     slug: "financial-forecasting-automation",
     provisional: true,
     tag: { en: "Finance · Automation", es: "Finanzas · Automatización" },
