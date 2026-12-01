@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="es" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Projects — Jhon Ñaupari</title>
+  <title>Proyectos — Jhon Ñaupari</title>
   <meta name="description" content="Projects by Jhon Ñaupari in financial forecasting, machine learning, applied economics and data analytics dashboards." />
   <meta name="author" content="Jhon Ñaupari" />
-  <meta name="theme-color" content="#0b0b0d" />
+  <meta name="theme-color" content="#ffffff" />
   <link rel="canonical" href="https://jhonnaupari.github.io/projects.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Jhon Ñaupari" />
@@ -15,12 +15,12 @@
   <meta property="og:url" content="https://jhonnaupari.github.io/projects.html" />
   <meta property="og:image" content="https://jhonnaupari.github.io/assets/img/og.svg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <script>(function(){try{var t=localStorage.getItem("jn-theme");if(!t)t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+  <script>(function(){try{var t=localStorage.getItem("jn-theme")||"light";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
   <link rel="manifest" href="site.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/main.css" />
 </head>
 <body>
@@ -28,19 +28,12 @@
   <header class="site-header" id="site-header"></header>
 
   <main id="main">
-    <section class="page-hero">
-      <div class="container">
-        <span class="eyebrow" data-en="Projects" data-es="Proyectos">Projects</span>
-        <h1 data-en="Things I've built to answer real questions." data-es="Cosas que he construido para responder preguntas reales.">Things I've built to answer real questions.</h1>
-        <p data-en="A growing set of projects across finance, machine learning, econometrics and analytics. Items marked as drafts are scaffolds — I don't present unfinished work as finished." data-es="Un conjunto creciente de proyectos en finanzas, machine learning, econometría y analítica. Los ítems marcados como borrador son esqueletos — no presento trabajo inconcluso como terminado.">
-          A growing set of projects across finance, machine learning, econometrics and analytics. Items marked as drafts are scaffolds — I don't present unfinished work as finished.
-        </p>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container">
-        <div id="projects-grid" class="grid grid-2"></div>
+    <section class="section doc">
+      <div class="container doc-wrap">
+        <!-- Textos de esta página se editan en assets/js/data.js (PAGES.projects) -->
+        <h1 class="doc-title" id="projects-title"></h1>
+        <p class="doc-lede" id="projects-lede"></p>
+        <div id="projects-grid" style="margin-top:2.6rem"></div>
       </div>
     </section>
   </main>

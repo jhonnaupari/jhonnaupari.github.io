@@ -1,17 +1,21 @@
 /* =========================================================================
-   SITE ENGINE  —  header/footer, theme, i18n, animations, renderers.
-   No framework, no build. Progressive enhancement: content is in the HTML,
-   this layer adds chrome and interactivity.
+   MOTOR DEL SITIO  —  arma el encabezado, el tema claro/oscuro, las animaciones
+   y "dibuja" el contenido que vive en data.js dentro de cada página.
+   ---------------------------------------------------------------------------
+   NORMALMENTE NO NECESITAS EDITAR ESTE ARCHIVO. Para cambiar textos/proyectos,
+   usa data.js; para colores/estilo, usa main.css. Aquí solo está la lógica.
+   Sin frameworks ni "build": es JavaScript puro que corre en el navegador.
+   Cada función de abajo tiene arriba un comentario que dice qué hace.
    ========================================================================= */
 (function () {
   "use strict";
 
-  /* ------------------------- small helpers ------------------------------ */
-  var $ = function (s, c) { return (c || document).querySelector(s); };
-  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
-  var prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* ------------------------- AYUDANTES (helpers) ------------------------- */
+  var $ = function (s, c) { return (c || document).querySelector(s); };   // busca UN elemento
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };  // busca VARIOS
+  var prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;  // ¿el usuario pidió menos animación?
 
-  // pick language value from {en,es} or plain string
+  // pick(): de un valor { en, es } devuelve el idioma elegido; si es texto simple, lo devuelve tal cual.
   function pick(v, lang) {
     if (v && typeof v === "object" && ("en" in v || "es" in v)) return v[lang] || v.en || v.es || "";
     return v == null ? "" : v;
@@ -22,7 +26,9 @@
     });
   }
 
-  /* --------------------------- UI strings ------------------------------- */
+  /* --------------------------- TEXTOS DE INTERFAZ -----------------------
+     Palabras fijas de la interfaz (menú, botones) en los dos idiomas. El sitio
+     usa el español. Si quieres cambiar una etiqueta del menú o un botón, edítala aquí. */
   var UI = {
     "nav.home": { en: "Home", es: "Inicio" },
     "nav.about": { en: "About", es: "Sobre mí" },
@@ -66,15 +72,13 @@
 
   function tr(key, lang) { return UI[key] ? pick(UI[key], lang) : key; }
 
-  /* --------------------------- state ------------------------------------ */
-  var LANG_KEY = "jn-lang", THEME_KEY = "jn-theme";
-  var lang = localStorage.getItem(LANG_KEY) || "es";  // Spanish by default
-  if (lang !== "es") lang = "en";
+  /* --------------------------- ESTADO ----------------------------------- */
+  var THEME_KEY = "jn-theme";  // nombre con que se recuerda el tema en el navegador
+  var lang = "es";  // el sitio es solo español (se quitó el selector de idioma)
 
-  var reRenderers = []; // functions to re-run on language change
-
-  /* --------------------------- theme ------------------------------------ */
-  function getTheme() { return document.documentElement.getAttribute("data-theme") || "dark"; }
+  /* --------------------------- TEMA claro/oscuro ------------------------- */
+  function getTheme() { return document.documentElement.getAttribute("data-theme") || "dark"; }  // tema actual
+  // setTheme(): cambia a "light" u "dark" y lo recuerda para la próxima visita.
   function setTheme(mode) {
     document.documentElement.setAttribute("data-theme", mode);
     localStorage.setItem(THEME_KEY, mode);
@@ -83,15 +87,18 @@
     });
   }
 
-  /* --------------------------- nav model -------------------------------- */
-  /* Menu is intentionally lean (5 items). Research now lives inside About,
-     the CV is a download button, and Writing stays hidden until the first
-     real post — the .html pages still exist and work by direct link. */
+  /* --------------------------- MENÚ (navegación) ------------------------
+     Los enlaces del menú. Para agregar/quitar una sección del menú, edita
+     esta lista (key = texto en TEXTOS DE INTERFAZ arriba; href = archivo). */
   var NAV = [
     { key: "nav.home", href: "index.html" },
-    { key: "nav.about", href: "about.html" },
-    { key: "nav.experience", href: "experience.html" },
-    { key: "nav.projects", href: "projects.html" },
+    { key: "nav.about", href: "about.html" },     // "Sobre mí" ahora incluye la Experiencia
+    { key: "nav.projects", href: "projects.html", children: [   // desplegable con las secciones
+      { label: "Cotidiano", href: "projects.html#cotidiano" },
+      { label: "Economía", href: "projects.html#economia" },
+      { label: "Perú en mapas", href: "projects.html#peru-en-mapas" },
+      { label: "Fútbol & datos", href: "projects.html#futbol-datos" }
+    ] },
     { key: "nav.contact", href: "contact.html" }
   ];
   function currentPage() {
@@ -99,62 +106,105 @@
     return p === "" ? "index.html" : p;
   }
 
-  /* ------------------------ build header -------------------------------- */
+  /* ------------------------ CONSTRUIR EL ENCABEZADO ---------------------
+     Crea la barra de arriba (móvil), el panel ≒ que se desliza y la barra
+     lateral (escritorio); conecta el botón de tema y el de menú. */
   function buildHeader() {
     var host = $("#site-header");
     if (!host) return;
     var cur = currentPage();
     var links = NAV.map(function (n) {
       var active = (n.href === cur) ? ' aria-current="page"' : "";
-      return '<li><a href="' + n.href + '" data-i18n="' + n.key + '"' + active + '>' + tr(n.key, lang) + "</a></li>";
+      var i18n = n.key ? ' data-i18n="' + n.key + '"' : "";
+      var label = n.key ? tr(n.key, lang) : esc(n.label);
+      var a = '<a href="' + n.href + '"' + i18n + active + ">" + label + "</a>";
+      if (!n.children || !n.children.length) return "<li>" + a + "</li>";
+      var kids = n.children.map(function (c) {
+        return '<li><a class="nav-sub" href="' + esc(c.href) + '">' + esc(c.label) + "</a></li>";
+      }).join("");
+      return '<li class="nav-group">' +
+        '<div class="nav-group-top">' + a +
+          '<button type="button" class="nav-toggle" aria-expanded="true" aria-label="Desplegar secciones">' +
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9l6 6 6-6"/></svg>' +
+          "</button></div>" +
+        '<ul class="nav-sublist">' + kids + "</ul></li>";
     }).join("");
 
     host.innerHTML =
       '<div class="container"><nav class="nav" aria-label="Primary">' +
-        '<a class="brand" href="index.html" aria-label="' + esc(SITE.name) + ' — home">' +
-          '<span class="brand-mark">JÑ</span><span>' + esc(SITE.name) + "</span></a>" +
-        '<ul class="nav-links">' + links + "</ul>" +
+        '<a class="brand" href="index.html" aria-label="' + esc(SITE.name) + ' — inicio">' +
+          '<span>' + esc(SITE.name) + "</span></a>" +
         '<div class="nav-tools">' +
-          '<div class="lang-toggle" role="group" aria-label="Language">' +
-            '<button type="button" data-lang="en" aria-pressed="' + (lang === "en") + '">EN</button>' +
-            '<button type="button" data-lang="es" aria-pressed="' + (lang === "es") + '">ES</button>' +
-          "</div>" +
-          '<button type="button" class="icon-btn theme-toggle" aria-label="Toggle theme">' +
+          '<button type="button" class="icon-btn theme-toggle" aria-label="Cambiar tema">' +
             '<svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>' +
             '<svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>' +
           "</button>" +
-          '<button type="button" class="nav-burger" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu">' +
-            '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg>' +
+          '<button type="button" class="nav-burger" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-panel">' +
+            '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' +
           "</button>" +
         "</div>" +
-      "</nav></div>" +
-      '<div class="mobile-menu" id="mobile-menu"><ul>' +
-        NAV.map(function (n) {
-          var active = (n.href === cur) ? ' aria-current="page"' : "";
-          return '<li><a href="' + n.href + '" data-i18n="' + n.key + '"' + active + '>' + tr(n.key, lang) + "</a></li>";
-        }).join("") +
-      "</ul></div>";
+      "</nav></div>";
+
+    // Theme-toggle icons (reused in the top bar, the panel-less sidebar).
+    var themeIcons =
+      '<svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>' +
+      '<svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>';
+
+    // Panel + overlay + sidebar live on <body> so their fixed positioning is
+    // relative to the viewport (the backdrop-filtered header would contain them).
+    ["#nav-panel", "#nav-overlay", ".side-nav"].forEach(function (sel) {
+      var old = $(sel); if (old) old.remove();
+    });
+    document.body.insertAdjacentHTML("beforeend",
+      '<div class="nav-overlay" id="nav-overlay" hidden></div>' +
+      '<aside class="nav-panel" id="nav-panel" aria-label="Menú" aria-hidden="true">' +
+        '<button type="button" class="np-close" aria-label="Cerrar menú">' +
+          '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 6l12 12M18 6 6 18"/></svg>' +
+        "</button>" +
+        '<nav class="np-nav" aria-label="Secciones"><ul>' + links + "</ul></nav>" +
+      "</aside>" +
+      '<aside class="side-nav" aria-label="Navegación">' +
+        '<a class="brand side-brand" href="index.html" aria-label="' + esc(SITE.name) + ' — inicio">' +
+          '<span>' + esc(SITE.name).replace(" ", "<br>") + "</span></a>" +
+        '<nav class="side-links" aria-label="Secciones"><ul>' + links + "</ul></nav>" +
+        '<div class="side-foot">' +
+          '<button type="button" class="icon-btn theme-toggle" aria-label="Cambiar tema">' + themeIcons + "</button>" +
+        "</div>" +
+      "</aside>");
 
     // wire tools
     $$(".theme-toggle").forEach(function (b) {
       b.addEventListener("click", function () { setTheme(getTheme() === "dark" ? "light" : "dark"); });
     });
-    $$(".lang-toggle button").forEach(function (b) {
-      b.addEventListener("click", function () { setLang(b.getAttribute("data-lang")); });
-    });
-    var burger = $(".nav-burger"), menu = $("#mobile-menu");
-    if (burger && menu) {
-      burger.addEventListener("click", function () {
-        var open = menu.classList.toggle("is-open");
-        burger.setAttribute("aria-expanded", String(open));
+    // desplegable de secciones (chevron en la barra/panel)
+    $$(".nav-toggle").forEach(function (btn) {
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        var group = btn.closest(".nav-group");
+        if (!group) return;
+        var collapsed = group.classList.toggle("is-collapsed");
+        btn.setAttribute("aria-expanded", String(!collapsed));
       });
-      $$("a", menu).forEach(function (a) {
-        a.addEventListener("click", function () { menu.classList.remove("is-open"); burger.setAttribute("aria-expanded", "false"); });
+    });
+    var burger = $(".nav-burger"), panel = $("#nav-panel"), overlay = $("#nav-overlay"),
+        closeBtn = $(".np-close");
+    function setMenu(open) {
+      if (!panel) return;
+      panel.classList.toggle("is-open", open);
+      panel.setAttribute("aria-hidden", String(!open));
+      if (overlay) overlay.hidden = !open;
+      if (burger) burger.setAttribute("aria-expanded", String(open));
+      document.body.classList.toggle("nav-open", open);
+    }
+    if (burger && panel) {
+      burger.addEventListener("click", function () { setMenu(!panel.classList.contains("is-open")); });
+      if (closeBtn) closeBtn.addEventListener("click", function () { setMenu(false); burger.focus(); });
+      if (overlay) overlay.addEventListener("click", function () { setMenu(false); });
+      $$("a", panel).forEach(function (a) {
+        a.addEventListener("click", function () { setMenu(false); });
       });
       document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape" && menu.classList.contains("is-open")) {
-          menu.classList.remove("is-open"); burger.setAttribute("aria-expanded", "false"); burger.focus();
-        }
+        if (e.key === "Escape" && panel.classList.contains("is-open")) { setMenu(false); burger.focus(); }
       });
     }
 
@@ -165,53 +215,35 @@
     window.addEventListener("scroll", onScroll, { passive: true });
   }
 
-  /* ------------------------ build footer -------------------------------- */
+  /* ------------------------ PIE DE PÁGINA (footer) ----------------------
+     Quitamos el footer para un cierre más limpio: se elimina por completo,
+     así la página termina justo después del contenido. */
   function buildFooter() {
     var host = $("#site-footer");
     if (!host) return;
-    var links = [];
-    if (SITE.github) links.push('<a href="' + esc(SITE.github) + '" target="_blank" rel="noopener">GitHub</a>');
-    if (SITE.linkedin) links.push('<a href="' + esc(SITE.linkedin) + '" target="_blank" rel="noopener">LinkedIn</a>');
-    if (SITE.email) links.push('<a href="mailto:' + esc(SITE.email) + '">Email</a>');
-
-    host.innerHTML =
-      '<div class="container"><div class="footer-grid">' +
-        '<div><div class="f-brand">' + esc(SITE.name) + "</div>" +
-          '<p data-i18n="footer.tagline">' + tr("footer.tagline", lang) + "</p></div>" +
-        '<div class="footer-links">' + links.join("") + "</div>" +
-      "</div>" +
-      '<div class="footer-bottom">' +
-        "<span>© " + new Date().getFullYear() + " " + esc(SITE.name) + " · <span data-i18n=\"footer.rights\">" + tr("footer.rights", lang) + "</span></span>" +
-        '<span data-i18n="footer.built">' + tr("footer.built", lang) + "</span>" +
-      "</div></div>";
+    // Pie mínimo: solo el aviso legal (SITE.disclaimer). Si está vacío, se quita.
+    if (!SITE.disclaimer) { host.remove(); return; }
+    host.innerHTML = '<div class="container"><p class="foot-note">' + esc(SITE.disclaimer) + "</p></div>";
   }
 
-  /* --------------------------- i18n apply ------------------------------- */
+  /* --------------------------- APLICAR TEXTOS (idioma) ------------------
+     Rellena las etiquetas fijas (menú, botones) y el texto en español que
+     algunas páginas guardan en atributos data-es. */
   function applyStaticI18n() {
     document.documentElement.setAttribute("lang", lang);
     $$("[data-i18n]").forEach(function (el) {
       var key = el.getAttribute("data-i18n");
       if (UI[key]) el.textContent = tr(key, lang);
     });
-    // elements that carry both languages inline via data-en / data-es
-    $$("[data-en]").forEach(function (el) {
-      var val = el.getAttribute("data-" + lang);
+    // legacy pages still carry Spanish text in data-es attributes
+    $$("[data-es]").forEach(function (el) {
+      var val = el.getAttribute("data-es");
       if (val != null) el.innerHTML = val;
     });
-    $$(".lang-toggle button").forEach(function (b) {
-      b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === lang));
-    });
   }
 
-  function setLang(next) {
-    if (next === lang) return;
-    lang = next;
-    localStorage.setItem(LANG_KEY, lang);
-    applyStaticI18n();
-    reRenderers.forEach(function (fn) { try { fn(); } catch (e) {} });
-  }
-
-  /* ------------------------ scroll reveal ------------------------------- */
+  /* ------------------------ ANIMACIÓN AL HACER SCROLL -------------------
+     Hace que los elementos con data-reveal aparezcan suavemente al verse. */
   function initReveal() {
     var els = $$("[data-reveal]");
     if (!els.length) return;
@@ -227,7 +259,8 @@
     els.forEach(function (el) { io.observe(el); });
   }
 
-  /* ------------------------ card spotlight ------------------------------ */
+  /* ------------------------ BRILLO EN TARJETAS --------------------------
+     Efecto de luz que sigue al cursor sobre las tarjetas (.card). */
   function initSpotlight() {
     if (prefersReduced) return;
     document.addEventListener("pointermove", function (e) {
@@ -247,7 +280,8 @@
     track.dataset.doubled = "1";
   }
 
-  /* ---------------------- page fade transition -------------------------- */
+  /* ---------------------- TRANSICIÓN ENTRE PÁGINAS ----------------------
+     Desvanece la página al navegar a otra, para un cambio más suave. */
   function initPageTransitions() {
     if (prefersReduced) return;
     document.addEventListener("click", function (e) {
@@ -267,14 +301,17 @@
     });
   }
 
-  /* ======================= content renderers ============================ */
+  /* ======================= DIBUJADO DEL CONTENIDO =======================
+     Cada función render… toma los datos de data.js y los convierte en HTML
+     dentro del contenedor correspondiente (busca un id, p. ej. #home-work).
+     Si el contenedor no existe en la página, la función no hace nada. */
 
-  function chipRow(arr) {
+  function chipRow(arr) {  // fila de etiquetas pequeñas (chips)
     return '<div class="chips">' + (arr || []).map(function (s) { return '<span class="chip">' + esc(s) + "</span>"; }).join("") + "</div>";
   }
   function wipBadge() { return '<span class="badge-wip">' + tr("common.draft", lang) + "</span>"; }
 
-  /* skills marquee (home) */
+  /* Cinta de habilidades (antiguo inicio; hoy sin uso si no existe #skills-marquee). */
   function renderMarquee() {
     var el = $("#skills-marquee");
     if (!el) return;
@@ -283,17 +320,21 @@
     initMarquee();
   }
 
-  /* focus list / skills groups (about) */
+  /* "Con qué trabajo" (Sobre mí): dibuja los grupos de habilidades como texto limpio. */
   function renderSkillGroups() {
     var el = $("#skill-groups");
     if (!el) return;
+    el.className = "skill-doc";
     el.innerHTML = SKILLS.groups.map(function (g) {
-      return '<div class="skill-group" data-reveal><h4>' + esc(pick(g.title, lang)) + "</h4>" + chipRow(g.items) + "</div>";
+      return '<div class="sg" data-reveal>' +
+        '<div class="sg-title">' + esc(pick(g.title, lang)) + "</div>" +
+        '<div class="sg-items">' + (g.items || []).map(esc).join("  ·  ") + "</div>" +
+      "</div>";
     }).join("");
     initReveal();
   }
 
-  /* conceptual illustration (synthetic, decorative) for a project by index */
+  /* Dibujo decorativo (se usa solo si un proyecto NO tiene imagen de portada). */
   function projArt(i) {
     var n = ((i % 4) + 4) % 4;
     var labels = [
@@ -328,7 +369,7 @@
     return '<div class="proj-art"><small>' + labels[n] + "</small>" + g + "<small>" + caps[n] + "</small></div>";
   }
 
-  /* card thumbnail: real cover image if provided, else synthetic art */
+  /* Miniatura de la tarjeta: la imagen 'cover' del proyecto, o el dibujo si no hay. */
   function projThumb(p, i) {
     if (p.cover) {
       return '<div class="proj-art proj-art--img"><img src="' + esc(p.cover) +
@@ -337,7 +378,7 @@
     return projArt(i);
   }
 
-  /* detail hero: real cover image if provided, else synthetic art */
+  /* Imagen grande en la página del proyecto: la 'cover', o el dibujo si no hay. */
   function projHero(p, i) {
     if (p.cover) {
       return '<figure class="proj-hero" data-reveal><img src="' + esc(p.cover) +
@@ -346,7 +387,7 @@
     return projArt(i);
   }
 
-  /* embedded interactive map/demo (iframe) if the project provides one */
+  /* Incrusta el mapa/gráfico interactivo (.html del campo 'map') si el proyecto lo tiene. */
   function projMap(p) {
     if (!p.map) return "";
     return '<section data-reveal style="margin-top:2.2rem"><h2 data-i18n="proj.map">' +
@@ -355,7 +396,7 @@
       '" loading="lazy" class="proj-embed"></iframe></section>';
   }
 
-  /* projects (home featured + full list) */
+  /* Tarjeta de proyecto estilo "cajón" (diseño anterior; ya casi no se usa). */
   function projectCard(p, i) {
     var href = "project.html?slug=" + encodeURIComponent(p.slug);
     return '<a class="card project-card" href="' + href + '" data-reveal style="--reveal-delay:' + (i % 3) * 0.08 + 's">' +
@@ -376,52 +417,154 @@
     el.innerHTML = PROJECTS.slice(0, 4).map(projectCard).join("");
     initReveal();
   }
+  /* Una entrada de proyecto en LISTA LIMPIA (sin cajas) — se usa en Proyectos. */
+  function projListItem(p) {
+    var href = "project.html?slug=" + encodeURIComponent(p.slug);
+    var estado = p.provisional ? ' · <span class="hw-wip">' + tr("common.draft", lang) + "</span>" : "";
+    // Solo texto (sin miniatura), para un look más minimalista.
+    return '<a class="hw-item hw-item--plain" href="' + href + '" data-reveal>' +
+      '<div class="hw-body">' +
+        '<p class="hw-tag">' + esc(pick(p.tag, lang)) + estado + "</p>" +
+        "<h3>" + esc(pick(p.title, lang)) + "</h3>" +
+        "<p>" + esc(pick(p.teaser, lang)) + "</p>" +
+        '<span class="link-arrow">' + tr("common.viewProject", lang) +
+        ' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg></span>' +
+      "</div></a>";
+  }
+  /* PROYECTOS agrupados por sección (encabezados fijos). Las secciones y sus
+     descripciones se definen aquí; cada proyecto elige la suya con su campo
+     `section` en data.js. Las secciones sin proyectos muestran "Próximamente". */
   function renderProjects() {
     var el = $("#projects-grid");
     if (!el) return;
-    el.innerHTML = PROJECTS.map(projectCard).join("");
+    var SECTIONS = (window.PAGES && PAGES.projects && PAGES.projects.sections) || [];
+    el.className = "proj-sections";
+    el.innerHTML = SECTIONS.map(function (sec) {
+      var items = PROJECTS.filter(function (p) { return p.section === sec.name; });
+      var body = items.length
+        ? '<div class="hw-list">' + items.map(projListItem).join("") + "</div>"
+        : '<p class="proj-soon">Próximamente.</p>';
+      return '<section class="proj-section" id="' + sec.slug + '" data-reveal>' +
+        '<h2 class="doc-h2">' + esc(sec.name) + "</h2>" +
+        '<p class="proj-sec-desc">' + esc(sec.desc) + "</p>" +
+        body + "</section>";
+    }).join("");
     initReveal();
   }
 
-  /* experience timeline */
+  /* INICIO: proyectos reales como entradas limpias (#home-work) + lista
+     "Próximamente" con los proyectos marcados provisional (#home-soon). */
+  function renderHomeWork() {
+    var work = $("#home-work");
+    if (work) {
+      var real = PROJECTS.filter(function (p) { return !p.provisional; });
+      work.innerHTML = real.map(function (p) {
+        var href = "project.html?slug=" + encodeURIComponent(p.slug);
+        var thumb = p.cover
+          ? '<div class="hw-thumb"><img src="' + esc(p.cover) + '" alt="" loading="lazy"></div>'
+          : "";
+        return '<a class="hw-item" href="' + href + '" data-reveal>' + thumb +
+          '<div class="hw-body"><h3>' + esc(pick(p.title, lang)) + "</h3>" +
+          "<p>" + esc(pick(p.teaser, lang)) + "</p>" +
+          '<span class="link-arrow">' + tr("common.viewProject", lang) +
+          ' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg></span>' +
+          "</div></a>";
+      }).join("");
+    }
+    var soon = $("#home-soon");
+    if (soon) {
+      var prov = PROJECTS.filter(function (p) { return p.provisional; });
+      soon.innerHTML = '<ul class="hw-soon">' + prov.map(function (p) {
+        return "<li>" + esc(pick(p.title, lang)) + "</li>";
+      }).join("") + "</ul>";
+    }
+    initReveal();
+  }
+
+  /* INICIO: nombre + rol + intro, tomados de data.js (SITE.name/heroRole/heroIntro).
+     Así el texto del inicio se edita en data.js, igual que el resto del sitio. */
+  function renderHomeIntro() {
+    var nameEl = $("#home-name"); if (nameEl) nameEl.textContent = SITE.name;
+    var roleEl = $("#home-role"); if (roleEl) roleEl.textContent = pick(SITE.heroRole, lang);
+    var introEl = $("#home-intro");
+    if (introEl && SITE.heroIntro) {
+      // heroIntro trae HTML (enlaces, cursiva), por eso se inserta como HTML.
+      introEl.innerHTML = SITE.heroIntro.map(function (p) { return "<p>" + p + "</p>"; }).join("");
+    }
+  }
+
+  /* TEXTOS DE CADA PÁGINA (títulos, subtítulos, bio, caja de CV) desde window.PAGES.
+     Rellena los contenedores con id correspondientes si existen en la página. */
+  function renderPages() {
+    var P = window.PAGES || {};
+    function setTx(id, v) { var el = $("#" + id); if (el && v != null) el.textContent = v; }
+    if (P.about) {                                   // Sobre mí
+      setTx("about-title", P.about.title);
+      setTx("about-trayectoria", P.about.trayectoriaTitle);
+      setTx("about-skills", P.about.skillsTitle);
+      if (P.about.cv) {
+        setTx("cv-title", P.about.cv.title);
+        setTx("cv-note", P.about.cv.note);
+        setTx("cv-btn", P.about.cv.button);
+      }
+      var bio = $("#about-bio");
+      if (bio && P.about.bio) {
+        bio.innerHTML = "";
+        P.about.bio.forEach(function (t) {
+          var p = document.createElement("p"); p.textContent = t; bio.appendChild(p);
+        });
+      }
+    }
+    if (P.projects) {                                // Proyectos
+      setTx("projects-title", P.projects.title);
+      setTx("projects-lede", P.projects.lede);
+    }
+    if (P.contact) {                                 // Contacto
+      setTx("contact-title", P.contact.title);
+      setTx("contact-lede", P.contact.lede);
+    }
+  }
+
+  /* EXPERIENCIA: lista limpia estilo documento (desde window.EXPERIENCE).
+     Se dibuja en #experience-list (Sobre mí) o #experience-timeline si existe. */
   function renderExperience() {
-    var el = $("#experience-timeline");
+    var el = $("#experience-list") || $("#experience-timeline");
     if (!el) return;
+    el.className = "exp-doc";
     el.innerHTML = EXPERIENCE.map(function (job) {
       var pts = pick(job.points, lang) || [];
-      return '<div class="tl-item" data-reveal>' +
-        '<div class="tl-date">' + esc(pick(job.period, lang)) + (job.provisional ? "  ·  " + tr("common.draft", lang) : "") + "</div>" +
+      return '<div class="exp-item" data-reveal>' +
+        '<div class="exp-meta">' + esc(pick(job.period, lang)) + (job.provisional ? "  ·  " + tr("common.draft", lang) : "") + "</div>" +
         "<h3>" + esc(pick(job.role, lang)) + "</h3>" +
-        '<div class="tl-org">' + esc(pick(job.org, lang)) + (job.location ? ' <span class="text-faint" style="color:var(--text-faint)">· ' + esc(pick(job.location, lang)) + "</span>" : "") + "</div>" +
+        '<div class="exp-org">' + esc(pick(job.org, lang)) + (job.location ? " · " + esc(pick(job.location, lang)) : "") + "</div>" +
         "<ul>" + pts.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>" +
-        chipRow(job.stack) +
+        '<div class="exp-stack">' + (job.stack || []).join("  ·  ") + "</div>" +
       "</div>";
     }).join("");
     initReveal();
   }
 
-  /* research list */
+  /* INVESTIGACIÓN: lista limpia de piezas (desde window.RESEARCH), en Sobre mí. */
   function renderResearch() {
     var el = $("#research-list");
     if (!el) return;
     if (!RESEARCH.length) { el.innerHTML = ""; return; }
+    el.className = "research-doc";
     el.innerHTML = RESEARCH.map(function (r) {
       var links = (r.links || []).map(function (l) {
         return '<a class="link-arrow" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + "</a>";
-      }).join(" ");
-      return '<article class="card" data-reveal style="padding:1.6rem">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.6rem">' +
-          '<span class="tag" style="font-family:var(--font-mono);font-size:var(--fs-100);letter-spacing:.14em;text-transform:uppercase;color:var(--text-faint)">' + esc(pick(r.type, lang)) + "</span>" +
-          (r.provisional ? wipBadge() : "") + "</div>" +
-        '<h3 style="font-family:var(--font-display);font-weight:400;font-size:var(--fs-600)">' + esc(pick(r.title, lang)) + "</h3>" +
-        '<p class="text-muted" style="margin-top:.6rem;font-size:var(--fs-300)">' + esc(pick(r.abstract, lang)) + "</p>" +
-        (links ? '<div style="margin-top:1rem">' + links + "</div>" : "") +
-      "</article>";
+      }).join("");
+      return '<div class="rd" data-reveal>' +
+        '<div class="rd-type">' + esc(pick(r.type, lang)) + "</div>" +
+        "<h3>" + esc(pick(r.title, lang)) + "</h3>" +
+        "<p>" + esc(pick(r.abstract, lang)) + "</p>" +
+        (links ? '<div class="rd-links">' + links + "</div>" : "") +
+      "</div>";
     }).join("");
     initReveal();
   }
 
-  /* writing list */
+  /* ESCRITURA: lista de artículos (desde window.WRITING). */
   function renderWriting() {
     var el = $("#writing-list");
     if (!el) return;
@@ -438,7 +581,7 @@
     initReveal();
   }
 
-  /* project detail (project.html?slug=) */
+  /* PÁGINA DE UN PROYECTO (project.html?slug=...): arma el detalle completo. */
   function renderProjectDetail() {
     var el = $("#project-detail");
     if (!el) return;
@@ -478,7 +621,7 @@
     initReveal();
   }
 
-  /* article detail (article.html?slug=) */
+  /* PÁGINA DE UN ARTÍCULO (article.html?slug=...): arma el texto del post. */
   function renderArticle() {
     var el = $("#article-detail");
     if (!el) return;
@@ -512,7 +655,7 @@
       '<a class="btn btn-ghost" href="' + backHref + '">' + tr(backKey, lang) + "</a></div>";
   }
 
-  /* contact */
+  /* CONTACTO: lista de enlaces (correo, GitHub, LinkedIn) desde window.SITE. */
   function renderContact() {
     var el = $("#contact-links");
     if (!el) return;
@@ -529,8 +672,8 @@
     initReveal();
   }
 
-  /* resume: wire every CV-download control on the page (#cv-download on the
-     résumé page, plus any .js-cv-download button elsewhere) */
+  /* CV: activa los botones de descarga del CV (#cv-download y .js-cv-download)
+     usando la ruta de SITE.resume.file. */
   function renderResume() {
     var btns = $$("#cv-download, .js-cv-download");
     if (!btns.length) return;
@@ -553,7 +696,7 @@
     if (!ok) { var note = $("#cv-note"); if (note) note.hidden = false; }
   }
 
-  /* inject SITE-driven bits anywhere via [data-site] */
+  /* Rellena datos sueltos de SITE donde el HTML tenga data-site="..." (nombre, correo, etc.). */
   function renderSiteBits() {
     $$("[data-site]").forEach(function (el) {
       var k = el.getAttribute("data-site");
@@ -567,7 +710,7 @@
     });
   }
 
-  /* education */
+  /* EDUCACIÓN: lista de estudios (desde window.EDUCATION). */
   function renderEducation() {
     var el = $("#education-list");
     if (!el || !window.EDUCATION) return;
@@ -581,7 +724,7 @@
     initReveal();
   }
 
-  /* certifications */
+  /* CERTIFICACIONES: lista (desde window.CERTIFICATIONS). */
   function renderCertifications() {
     var el = $("#certifications-list");
     if (!el || !window.CERTIFICATIONS) return;
@@ -595,7 +738,7 @@
     initReveal();
   }
 
-  /* languages */
+  /* IDIOMAS: lista (desde window.LANGUAGES). */
   function renderLanguages() {
     var el = $("#languages-list");
     if (!el || !window.LANGUAGES) return;
@@ -607,7 +750,10 @@
     initReveal();
   }
 
-  /* ---------------- animated hero node-map (home) ----------------------- */
+  /* ---------------- MAPA DE NODOS DEL ANTIGUO INICIO --------------------
+     Todo este bloque dibujaba el mapa interactivo del hero anterior. HOY el
+     inicio no lo usa (lo rediseñamos); el código queda inactivo porque no
+     existe #hero-map en la página. Puedes ignorarlo. */
   var SVGNS = "http://www.w3.org/2000/svg";
   function svgEl(name, attrs) {
     var e = document.createElementNS(SVGNS, name);
@@ -823,19 +969,17 @@
     });
   }
 
-  /* --------------------------- boot ------------------------------------- */
+  /* --------------------------- ARRANQUE (boot) --------------------------
+     Se ejecuta al cargar la página: arma el encabezado y luego llama a TODAS
+     las funciones de dibujo. Cada una actúa solo si su contenedor existe en
+     esa página, así que es seguro llamarlas a todas siempre. */
   function boot() {
     buildHeader();
     buildFooter();
     applyStaticI18n();
 
-    // register language-sensitive renderers
-    reRenderers = [renderMarquee, renderSkillGroups, renderFeatured, renderProjects,
-      renderExperience, renderResearch, renderWriting, renderProjectDetail,
-      renderArticle, renderContact, renderSiteBits, renderResume,
-      renderEducation, renderCertifications, renderLanguages, renderHeroMap];
-
     renderMarquee(); renderSkillGroups(); renderFeatured(); renderProjects();
+    renderHomeIntro(); renderHomeWork(); renderPages();
     renderExperience(); renderResearch(); renderWriting(); renderProjectDetail();
     renderArticle(); renderContact(); renderResume(); renderSiteBits();
     renderEducation(); renderCertifications(); renderLanguages(); renderHeroMap();

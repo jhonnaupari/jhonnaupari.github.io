@@ -1,14 +1,35 @@
 /* =========================================================================
-   CONTENT LAYER  —  Edit everything about you here.
+   CAPA DE CONTENIDO  —  AQUÍ editas TODO tu contenido (textos, proyectos, etc.)
    ---------------------------------------------------------------------------
-   Text with two languages uses { en: "...", es: "..." }.
-   Items marked  provisional: true  render a "Draft / WIP" badge. Real,
-   CV-verified content (profile, education, experience, skills, certifications,
-   languages) is NOT provisional. Projects/research/writing stay provisional
-   until you fill them in. Never add fake dates or metrics.
+   CÓMO FUNCIONA:
+   - Este archivo solo guarda DATOS en variables globales (window.SITE,
+     window.PROJECTS, etc.). El "motor" (site.js) los lee y dibuja las páginas.
+     Editas aquí una vez y el cambio aparece en todo el sitio.
+   - Cada dato es  clave: valor  y van separados por comas. Respeta las comillas
+     " " en los textos y las comas al final de cada línea.
+
+   PATRONES QUE VERÁS:
+   - { en: "...", es: "..." }  → texto bilingüe. HOY el sitio muestra solo el
+     español (es). El inglés (en) queda guardado pero no se ve; puedes ignorarlo
+     o borrarlo. Un texto también puede ser una simple cadena "así".
+   - provisional: true  → marca el ítem como "Borrador · En curso" (para cosas
+     sin terminar). Ponlo en false cuando ya esté presentable.
+   - NUNCA inventes fechas ni métricas: pon datos reales o déjalos "Por documentar".
    ========================================================================= */
 
-/* ----------------------------- Site config ------------------------------ */
+/* ----------------------------- CONFIG DEL SITIO --------------------------
+   Datos generales que se usan en toda la web (nombre, contacto, links).
+   Campos:
+   - name/fullName : tu nombre corto y completo.
+   - role          : tu rol (sale bajo el nombre y en metadatos).
+   - statement     : frase lema (uso interno / metadatos).
+   - location      : ciudad y país.
+   - summary       : resumen largo (lo usa el CV / páginas internas).
+   - email, github, linkedin : tus enlaces de contacto (los usa el inicio).
+   - phone.show    : true para mostrar el teléfono en la web; false lo oculta.
+   - resume        : available=true activa el botón "CV"; file = ruta del PDF.
+   - availability  : texto de disponibilidad ("Abierto a oportunidades").
+   - baseUrl       : dominio público (para SEO); cámbialo si mudas el dominio. */
 window.SITE = {
   name: "Jhon Ñaupari",
   fullName: "Jhon Fernando Ñaupari Ruiz",
@@ -34,11 +55,67 @@ window.SITE = {
 
   availability: { en: "Open to opportunities", es: "Abierto a oportunidades" },
 
+  // --- TEXTO DEL INICIO (lo que se ve arriba en index.html) ---
+  // El nombre grande usa 'name' (más arriba). Aquí defines el resto:
+  heroRole: "Economista · Lima, Perú",   // la línea que va debajo del nombre
+  // Párrafos del intro ("Hola, soy Jhon…"). Cada texto entre comillas es un
+  // párrafo. Puedes usar <em>cursiva</em> y enlaces <a href="...">texto</a>.
+  heroIntro: [
+    'Hola, soy Jhon.',
+    'Siempre me ha interesado entender por qué las cosas son como son. La economía me dio una forma de acercarme a esas preguntas: observar lo que sucede a nuestro alrededor, encontrar conexiones y tratar de entender qué hay detrás de los fenómenos que muchas veces damos por sentado. Con el tiempo, los datos se convirtieron en otra forma de explorar esas inquietudes.',
+    'Mis intereses se encuentran entre la economía, las finanzas cuantitativas y la ciencia de datos. También me gusta la econometría y experimentar con herramientas de análisis de datos. Actualmente, sigo aprendiendo y explorando nuevas formas de trabajar con ellos, desde métodos estadísticos hasta machine learning.',
+    'Pero la curiosidad no termina ahí. En mis <a href="projects.html">Proyectos</a> reúno algunas de las cosas que me gusta investigar y explorar: fenómenos cotidianos, cuestiones económicas, el Perú a través de mapas y temas que simplemente despiertan mi interés, como el fútbol, el cine o el espacio.',
+    'No todo tiene que tener una aplicación práctica ni convertirse en una gran investigación. Y a veces, una pregunta interesante es motivo suficiente para empezar a explorar.',
+    '<strong>La curiosidad como punto de partida, la economía como forma de entender y los datos como herramienta para explorar.</strong>',
+    'Puedes conocer más sobre mí en mi <a class="js-cv-download" href="#">CV</a>, <a href="https://github.com/jhonnaupari" target="_blank" rel="noopener">GitHub</a>, <a href="https://www.linkedin.com/in/jhon-fernando-n09/" target="_blank" rel="noopener">LinkedIn</a> o escribirme a mi  <a href="mailto:jhon09jf@gmail.com">correo</a>. Estoy abierto a oportunidades.'
+  ],
+
+  // Aviso que aparece en el pie de TODAS las páginas (déjalo "" para ocultarlo).
+  disclaimer: "Las opiniones expresadas en este sitio son mis opiniones personales y no representan las opiniones de mi empleador.",
+
   // Update after you deploy (used for SEO/OG absolute URLs).
   baseUrl: "https://jhonnaupari.github.io"
 };
 
-/* ------------------------------ Education ------------------------------- */
+/* ---------------------------- TEXTO DE LAS PÁGINAS -----------------------
+   Títulos, subtítulos y textos propios de cada página (antes estaban dentro
+   de los .html). Edita aquí y se reflejan en la página correspondiente. */
+window.PAGES = {
+  about: {                                  // página "Sobre mí"
+    title: "Sobre mí",                      // título grande
+    cv: {                                   // la caja de CV
+      title: "Currículum (CV)",
+      note: "Mi formación y experiencia (PDF).",
+      button: "Descargar CV"
+    },
+    bio: [                                  // tu biografía (un texto por párrafo)
+      "Soy bachiller en Economía y Negocios Internacionales por la Universidad Peruana de Ciencias Aplicadas (UPC), donde formé parte del tercio superior. Tengo más de 1.5 años de experiencia en Planeamiento Financiero (FP&A) y control presupuestal en los sectores privado y público.",
+      "Trabaje en el área de FP&A en Laureate Perú y antes en planeamiento y presupuesto en una institución del sector público. Estas experiencias me han permitido conocer distintas formas de trabajar con información financiera, analizar resultados y entender cómo se toman decisiones a partir de ellos. ",
+      "En el camino he trabajado con presupuestos, proyecciones financieras, análisis de variaciones y estados de resultados (P&L). También he encontrado oportunidades para mejorar procesos y automatizar tareas mediante herramientas como Excel, VBA, Power Query y Power BI.",
+      "En paralelo a mi trabajo, dedico tiempo a profundizar en herramientas y métodos de análisis cuantitativo. Me interesa especialmente la econometría, el trabajo con microdatos y el uso de métodos de *machine learning* e inteligencia artificial en proyectos de investigación aplicada. Es un campo en el que sigo aprendiendo y que me gustaría desarrollar cada vez más."
+    ],
+    trayectoriaTitle: "Trayectoria",        // subtítulo de la experiencia
+    skillsTitle: "Con qué trabajo"          // subtítulo de las herramientas
+  },
+  projects: {                               // página "Proyectos"
+    title: "Proyectos",
+    lede: "Proyectos de datos y economía, organizados por tema.",
+    sections: [                             // las secciones (nombre + descripción)
+      { name: "Cotidiano", slug: "cotidiano", desc: "Preguntas de la vida diaria respondidas con datos." },
+      { name: "Economía", slug: "economia", desc: "Finanzas públicas, poder adquisitivo y mercados." },
+      { name: "Perú en mapas", slug: "peru-en-mapas", desc: "El país visto desde los datos geográficos." },
+      { name: "Fútbol & datos", slug: "futbol-datos", desc: "Rendimiento deportivo analizado con datos." }
+    ]
+  },
+  contact: {                                // página "Contacto"
+    title: "Contacto",
+    lede: "Abierto a roles, colaboraciones y conversaciones en finanzas, datos y economía."
+  }
+};
+
+/* ------------------------------ EDUCACIÓN -------------------------------
+   Lista de estudios. Cada { } es un título. Campos: degree (título),
+   org (institución), location, period (fechas), note (distinción). */
 window.EDUCATION = [
   {
     degree: { en: "B.A. in Economics & International Business", es: "Bachiller en Economía y Negocios Internacionales" },
@@ -49,7 +126,11 @@ window.EDUCATION = [
   }
 ];
 
-/* --------------------------- Skills / tools ----------------------------- */
+/* --------------------------- HABILIDADES / HERRAMIENTAS -----------------
+   - focus  : lista de áreas destacadas (uso interno / resumen).
+   - groups : grupos que salen en "Con qué trabajo" (Sobre mí). Cada grupo
+              tiene title (nombre del grupo) e items (lista de herramientas,
+              se muestran separadas por puntos). Agrega o quita items libremente. */
 window.SKILLS = {
   focus: [
     "Financial Planning & Analysis (FP&A)",
@@ -71,13 +152,15 @@ window.SKILLS = {
   ]
 };
 
-/* ------------------------------ Languages ------------------------------- */
+/* ------------------------------ IDIOMAS ---------------------------------
+   Cada { } es un idioma: name (idioma) y level (nivel). */
 window.LANGUAGES = [
   { name: { en: "Spanish", es: "Español" }, level: { en: "Native", es: "Nativo" } },
-  { name: { en: "English", es: "Inglés" }, level: { en: "Intermediate (in progress)", es: "Intermedio (en progreso · UNTELS)" } }
+  { name: { en: "English", es: "Inglés" }, level: { en: "Intermediate (in progress)", es: "Intermedio (en progreso)" } }
 ];
 
-/* --------------------------- Certifications ----------------------------- */
+/* --------------------------- CERTIFICACIONES ----------------------------
+   Cada { } es una certificación: title (nombre), org (entidad), year (año). */
 window.CERTIFICATIONS = [
   { title: "BI Essentials for Finance Analysts", org: "Corporate Finance Institute (CFI)", year: "2026" },
   { title: { en: "Introduction to Machine Learning for Public Policy", es: "Introducción a Machine Learning para Políticas Públicas" }, org: "CIES", year: "2024" },
@@ -87,8 +170,13 @@ window.CERTIFICATIONS = [
   { title: "Bloomberg Market Concepts", org: "Bloomberg", year: "2021" }
 ];
 
-/* ---------------------------- Experience -------------------------------- */
-/* Newest first. These are CV-verified → not provisional. */
+/* ---------------------------- EXPERIENCIA -------------------------------
+   Tu experiencia laboral, LA MÁS RECIENTE PRIMERO. Sale en la página
+   Experiencia como línea de tiempo. Cada { } es un trabajo. Campos:
+   - role (cargo), org (empresa), location, period (fechas).
+   - points : lista de viñetas con lo que hiciste (una frase por línea).
+   - stack  : herramientas usadas (etiquetas pequeñas).
+   - provisional: false  → es real y verificado (no muestra "Borrador"). */
 window.EXPERIENCE = [
   {
     role: { en: "FP&A Professional Intern", es: "Practicante Profesional de FP&A" },
@@ -152,12 +240,27 @@ window.EXPERIENCE = [
   }
 ];
 
-/* ------------------------------ Projects -------------------------------- */
-/* PROVISIONAL scaffolds — fill in and set provisional:false when presentable.
-   Add the real GitHub repo URL in `repo`. */
+/* ------------------------------ PROYECTOS -------------------------------
+   Tus proyectos. EL ORDEN IMPORTA: el inicio muestra los primeros y la
+   página Proyectos los muestra todos. Para agregar uno, copia un bloque { }
+   entero y edítalo. Campos de cada proyecto:
+   - slug        : id corto para la URL (sin espacios ni tildes), p. ej.
+                   "mi-proyecto" → se abre en project.html?slug=mi-proyecto
+   - provisional : true = "Borrador · En curso"; false = terminado/presentable.
+   - tag         : categoría corta (sale encima del título).
+   - title       : título del proyecto.
+   - teaser      : frase de una línea que lo resume.
+   - stack       : lista de tecnologías usadas.
+   - repo        : URL del repo en GitHub ("" = sin enlace todavía).
+   - cover       : ruta a la imagen de portada (p. ej. un gráfico PNG). Opcional.
+   - map         : ruta a un mapa/gráfico interactivo .html para incrustar. Opcional.
+   - detail      : el contenido de la página del proyecto, con estos sub-campos:
+                   problem (problema), context (contexto), data (datos),
+                   method (método), results (resultados), limitations (límites). */
 window.PROJECTS = [
   {
     slug: "presupuesto-publico-peru",
+    section: "Economía",          /* sección en la página Proyectos: Cotidiano / Economía / Perú en mapas / Fútbol & datos */
     provisional: false,
     tag: { en: "Economics · Open data", es: "Economía · Datos abiertos" },
     title: {
@@ -201,6 +304,7 @@ window.PROJECTS = [
   },
   {
     slug: "financial-forecasting-automation",
+    section: "Economía",
     provisional: true,
     tag: { en: "Finance · Automation", es: "Finanzas · Automatización" },
     title: { en: "Financial Forecasting & Automation", es: "Forecasting Financiero y Automatización" },
@@ -221,6 +325,7 @@ window.PROJECTS = [
   },
   {
     slug: "ml-football-performance",
+    section: "Fútbol & datos",
     provisional: true,
     tag: { en: "Machine Learning · Sports", es: "Machine Learning · Deporte" },
     title: { en: "Machine Learning & Football Performance", es: "Machine Learning y Rendimiento en Fútbol" },
@@ -241,6 +346,7 @@ window.PROJECTS = [
   },
   {
     slug: "applied-economics-research",
+    section: "Economía",
     provisional: true,
     tag: { en: "Econometrics · Research", es: "Econometría · Investigación" },
     title: { en: "Applied Economics Research", es: "Investigación en Economía Aplicada" },
@@ -261,6 +367,7 @@ window.PROJECTS = [
   },
   {
     slug: "data-analytics-dashboards",
+    section: "Economía",
     provisional: true,
     tag: { en: "Analytics · BI", es: "Analítica · BI" },
     title: { en: "Data Analytics Dashboards", es: "Dashboards de Analítica de Datos" },
@@ -281,7 +388,9 @@ window.PROJECTS = [
   }
 ];
 
-/* ------------------------------ Research -------------------------------- */
+/* ------------------------------ INVESTIGACIÓN ---------------------------
+   Piezas de investigación (salen en "Investigación", dentro de Sobre mí).
+   Campos: type (tipo), title, abstract (resumen), links (enlaces). */
 window.RESEARCH = [
   {
     slug: "thesis-wip",
@@ -296,7 +405,10 @@ window.RESEARCH = [
   }
 ];
 
-/* ------------------------------ Writing --------------------------------- */
+/* ------------------------------ ESCRITURA / BLOG ------------------------
+   Artículos (la página de escritura está oculta hasta tu primer post real).
+   Campos: slug (id de URL), date (fecha), readingTime, title, excerpt
+   (entradilla), tags, body (el cuerpo: lista de bloques { h2 } o { p }). */
 window.WRITING = [
   {
     slug: "hello-world",
@@ -324,12 +436,12 @@ window.WRITING = [
   }
 ];
 
-/* ---------------- Home hero: interactive profile map --------------------
-   Each tab is a facet of your profile. `core` is the central node and `nodes`
-   are the six concepts around it. `sub` holds the sub-concepts that fan out
-   when a concept is selected (one array per node, same order). `define` is the
-   "how I'd define myself" line shown by default. Labels can be a plain string
-   or { en, es }. Edit freely. */
+/* ---------------- MAPA DE PERFIL (antiguo hero interactivo) --------------
+   NOTA: hoy el inicio NO usa este mapa (lo rediseñamos al estilo limpio).
+   Se conserva por si quieres volver a usarlo en el futuro; puedes ignorarlo.
+   Si lo reactivaras: cada { } es una pestaña; core = nodo central,
+   nodes = conceptos alrededor, sub = subconceptos (un arreglo por nodo, en el
+   mismo orden), define = la frase "cómo me defino". */
 window.PROFILE_MAP = [
   {
     key: "perfil",

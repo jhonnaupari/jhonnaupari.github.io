@@ -1,5 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Jhon Ñaupari monogram">
-  <rect width="64" height="64" rx="14" fill="#0b0b0d"/>
-  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" fill="none" stroke="#b5a1f0" stroke-opacity="0.5" stroke-width="1.5"/>
-  <text x="32" y="43" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="500" fill="#b5a1f0">JÑ</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Nave espacial">
+  <rect width="64" height="64" rx="14" fill="#226e93"/>
+  <!-- cuerpo de la nave -->
+  <path fill="#ffffff" d="M32 10c7.6 7 10.2 17 7.7 30.5H24.3C21.8 27 24.4 17 32 10Z"/>
+  <!-- ventana -->
+  <circle cx="32" cy="25.5" r="4.6" fill="#226e93"/>
+  <!-- aletas -->
+  <path fill="#ffffff" d="M24.5 35 17.5 45.5l7-2.3Z"/>
+  <path fill="#ffffff" d="M39.5 35 46.5 45.5l-7-2.3Z"/>
+  <!-- llama -->
+  <path fill="#ffffff" d="M28.3 41h7.4L32 52Z"/>
 </svg>

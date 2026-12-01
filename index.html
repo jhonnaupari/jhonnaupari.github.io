@@ -1,32 +1,31 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="es" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Jhon Ñaupari — Economist · Data & Finance</title>
-  <meta name="description" content="Jhon Ñaupari — economist working at the intersection of finance, data and research. FP&A, financial modeling, econometrics, machine learning and applied economics." />
+  <title>Jhon Ñaupari — Economista · Datos y Finanzas</title>
+  <meta name="description" content="Jhon Ñaupari — economista en la intersección de finanzas, datos e investigación. FP&A, modelado financiero, econometría, machine learning y economía aplicada." />
   <meta name="author" content="Jhon Ñaupari" />
-  <meta name="theme-color" content="#0b0b0d" />
+  <meta name="theme-color" content="#ffffff" />
   <link rel="canonical" href="https://jhonnaupari.github.io/index.html" />
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Jhon Ñaupari" />
-  <meta property="og:title" content="Jhon Ñaupari — Economist · Data & Finance" />
-  <meta property="og:description" content="Understanding economics. Building with data." />
+  <meta property="og:title" content="Jhon Ñaupari — Economista · Datos y Finanzas" />
+  <meta property="og:description" content="Economista en la intersección de finanzas, datos e investigación." />
   <meta property="og:url" content="https://jhonnaupari.github.io/index.html" />
   <meta property="og:image" content="https://jhonnaupari.github.io/assets/img/og.svg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Jhon Ñaupari — Economist · Data & Finance" />
-  <meta name="twitter:description" content="Understanding economics. Building with data." />
+  <meta name="twitter:title" content="Jhon Ñaupari — Economista · Datos y Finanzas" />
+  <meta name="twitter:description" content="Economista en la intersección de finanzas, datos e investigación." />
   <meta name="twitter:image" content="https://jhonnaupari.github.io/assets/img/og.svg" />
 
   <script>
     (function () {
       try {
-        var t = localStorage.getItem("jn-theme");
-        if (!t) t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var t = localStorage.getItem("jn-theme") || "light";
         document.documentElement.setAttribute("data-theme", t);
-      } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); }
+      } catch (e) { document.documentElement.setAttribute("data-theme", "light"); }
     })();
   </script>
 
@@ -34,99 +33,35 @@
   <link rel="manifest" href="site.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/main.css" />
 </head>
 <body>
-  <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
+  <a class="skip-link" href="#main" data-i18n="a11y.skip">Saltar al contenido</a>
   <header class="site-header" id="site-header"></header>
 
   <main id="main">
-    <!-- HERO -->
-    <section class="hero">
-      <div class="hero-grid-bg" aria-hidden="true"></div>
-      <div class="container hero-inner">
-        <div class="hero-layout">
-        <div>
-        <span class="pill"><span class="dot"></span><span data-site="availability">Open to opportunities</span> · <span data-site="location">Lima, Peru</span></span>
-        <h1>
-          <span data-en="Understanding economics. <em>Building with data.</em>" data-es="Entender la economía. <em>Construir con datos.</em>">Understanding economics. <em>Building with data.</em></span>
-        </h1>
-        <p class="tagline"><span data-site="role">Economist · Data &amp; Finance</span><span class="cursor" aria-hidden="true"></span></p>
-        <p class="lede" data-en="I'm Jhon Ñaupari, an economist focused on financial planning &amp; analysis, forecasting, econometrics and machine learning — turning messy data into decisions people can trust." data-es="Soy Jhon Ñaupari, economista enfocado en planeamiento y análisis financiero, forecasting, econometría y machine learning — convirtiendo datos complejos en decisiones confiables.">
-          I'm Jhon Ñaupari, an economist focused on financial planning &amp; analysis, forecasting, econometrics and machine learning — turning messy data into decisions people can trust.
-        </p>
-        <div class="hero-cta">
-          <a class="btn btn-primary" href="projects.html"><span data-i18n="common.viewWork">View work</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <a class="btn btn-ghost" href="contact.html"><span data-i18n="common.getInTouch">Get in touch</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        </div>
-        </div>
-        <div class="hero-visual">
-          <div class="signal nodemap-card">
-            <div class="signal-top"><span>◴ <span data-en="PROFILE_MAP" data-es="MAPA_DE_PERFIL">PROFILE_MAP</span></span><span class="nm-hint" id="nm-hint">PERFIL</span></div>
-            <div class="nm-tabs" id="nm-tabs" role="tablist" aria-label="Profile facets"></div>
-            <svg id="hero-map" class="nodemap" viewBox="0 0 390 352" role="img" aria-label="Profile map: concepts and their sub-concepts around a central node.">
-              <g class="nm-edges"></g>
-              <g class="nm-sub"></g>
-              <g class="nm-nodes"></g>
-            </svg>
-            <div class="nm-define">
-              <div class="nm-define-label" id="nm-define-label" data-en="HOW I'D DEFINE MYSELF" data-es="CÓMO ME DEFINO">CÓMO ME DEFINO</div>
-              <div class="nm-define-text" id="nm-define"></div>
-              <div class="nm-define-hint" id="nm-define-hint" data-en="↳ hover a concept to focus its group" data-es="↳ pasa el cursor por un concepto para enfocar su grupo">↳ pasa el cursor por un concepto para enfocar su grupo</div>
-            </div>
-          </div>
-        </div>
-        </div>
+    <!-- INTRO / VOZ -->
+    <section class="section home-hero">
+      <div class="container home-wrap">
+        <!-- El texto de abajo se edita en assets/js/data.js (SITE.name, heroRole, heroIntro) -->
+        <h1 class="home-name" id="home-name"></h1>
+        <p class="home-role" id="home-role"></p>
+        <div class="home-intro" id="home-intro" data-reveal></div>
       </div>
     </section>
 
-    <!-- SKILLS MARQUEE -->
-    <div id="skills-marquee" class="marquee" aria-hidden="true"></div>
-
-    <!-- INTRO / FOCUS -->
-    <section class="section">
-      <div class="container two-col">
-        <div class="col-portrait">
-          <span class="eyebrow" data-en="01 — Focus" data-es="01 — Enfoque">01 — Focus</span>
-          <figure class="portrait-frame" data-reveal>
-            <div class="pf-media"><img src="assets/img/jhon-portrait.jpg" alt="Jhon Ñaupari" loading="lazy" decoding="async" style="object-position:center 72%" /></div>
-            <figcaption data-en="Lima, Peru" data-es="Lima, Perú">Lima, Perú</figcaption>
+    <!-- FOTOS -->
+    <section class="section home-photos-sec">
+      <div class="container home-wrap">
+        <div class="home-photos">
+          <figure data-reveal>
+            <img src="assets/img/jhon-graduation.jpg" alt="Jhon Ñaupari — graduación, Universidad Peruana de Ciencias Aplicadas (UPC)" loading="lazy" decoding="async" />
+          </figure>
+          <figure data-reveal style="--reveal-delay:.08s">
+            <img src="assets/img/jhon-portrait.jpg" alt="Jhon Ñaupari — Lima, Perú" loading="lazy" decoding="async" style="object-position:center 30%" />
           </figure>
         </div>
-        <div class="flow">
-          <p class="lede-block" data-en="I work where finance, data and research meet. My day-to-day spans FP&amp;A and corporate finance, with a research mindset grounded in econometrics and a growing toolkit in machine learning and AI." data-es="Trabajo donde se encuentran finanzas, datos e investigación. Mi día a día abarca FP&amp;A y finanzas corporativas, con una mentalidad de investigación basada en econometría y un toolkit creciente en machine learning e IA.">
-            I work where finance, data and research meet. My day-to-day spans FP&amp;A and corporate finance, with a research mindset grounded in econometrics and a growing toolkit in machine learning and AI.
-          </p>
-          <a class="link-arrow" href="about.html"><span data-en="More about me" data-es="Más sobre mí">More about me</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-        </div>
-      </div>
-    </section>
-
-    <!-- FEATURED PROJECTS -->
-    <section class="section" style="padding-top:0">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="num" data-en="02 — Selected work" data-es="02 — Trabajo seleccionado">02 — Selected work</span>
-            <h2 data-en="Projects where data does the arguing." data-es="Proyectos donde los datos hacen el argumento.">Projects where data does the arguing.</h2>
-          </div>
-          <a class="link-arrow" href="projects.html"><span data-i18n="common.allProjects">All projects</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-        </div>
-        <div id="featured-projects" class="grid grid-2"></div>
-      </div>
-    </section>
-
-    <!-- CLOSING CTA (minimal) -->
-    <section class="section" style="padding-top:0">
-      <div class="container" style="text-align:center">
-        <h2 class="display" data-reveal style="font-size:var(--fs-700);margin:0 auto;max-width:20ch" data-en="Have a problem worth modeling?" data-es="¿Tienes un problema que vale la pena modelar?">Have a problem worth modeling?</h2>
-        <a class="link-arrow" href="contact.html" style="justify-content:center;margin-top:1.4rem"><span data-i18n="common.getInTouch">Get in touch</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
       </div>
     </section>
   </main>
