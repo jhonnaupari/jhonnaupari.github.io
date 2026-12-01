@@ -502,6 +502,7 @@
       setTx("about-title", P.about.title);
       setTx("about-trayectoria", P.about.trayectoriaTitle);
       setTx("about-skills", P.about.skillsTitle);
+      setTx("about-certs", P.about.certsTitle);
       if (P.about.cv) {
         setTx("cv-title", P.about.cv.title);
         setTx("cv-note", P.about.cv.note);
@@ -531,14 +532,12 @@
     var el = $("#experience-list") || $("#experience-timeline");
     if (!el) return;
     el.className = "exp-doc";
+    // Trayectoria resumida: cargo · empresa · fechas (el detalle va en el CV).
     el.innerHTML = EXPERIENCE.map(function (job) {
-      var pts = pick(job.points, lang) || [];
       return '<div class="exp-item" data-reveal>' +
         '<div class="exp-meta">' + esc(pick(job.period, lang)) + (job.provisional ? "  ·  " + tr("common.draft", lang) : "") + "</div>" +
         "<h3>" + esc(pick(job.role, lang)) + "</h3>" +
         '<div class="exp-org">' + esc(pick(job.org, lang)) + (job.location ? " · " + esc(pick(job.location, lang)) : "") + "</div>" +
-        "<ul>" + pts.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>" +
-        '<div class="exp-stack">' + (job.stack || []).join("  ·  ") + "</div>" +
       "</div>";
     }).join("");
     initReveal();
@@ -681,7 +680,10 @@
     btns.forEach(function (btn) {
       if (ok) {
         btn.href = SITE.resume.file;
-        btn.setAttribute("download", "");
+        // Abrir el PDF en una pestaña del navegador (verlo) en vez de descargarlo:
+        btn.removeAttribute("download");
+        btn.setAttribute("target", "_blank");
+        btn.setAttribute("rel", "noopener");
         btn.removeAttribute("aria-disabled");
         btn.classList.remove("is-disabled");
         btn.style.opacity = "";
@@ -728,13 +730,13 @@
   function renderCertifications() {
     var el = $("#certifications-list");
     if (!el || !window.CERTIFICATIONS) return;
-    el.innerHTML = '<div class="row-list">' + CERTIFICATIONS.map(function (c) {
-      return '<div class="row-item" style="cursor:default" data-reveal>' +
-        '<span class="r-date">' + esc(c.year || "") + "</span>" +
-        "<div><h3>" + esc(pick(c.title, lang)) + "</h3>" +
-        '<p>' + esc(pick(c.org, lang)) + "</p></div>" +
-        "<span></span></div>";
-    }).join("") + "</div>";
+    el.className = "cert-doc";
+    el.innerHTML = CERTIFICATIONS.map(function (c) {
+      var meta = esc(pick(c.org, lang)) + (c.year ? "  ·  " + esc(c.year) : "");
+      return '<div class="cert-item" data-reveal>' +
+        "<h3>" + esc(pick(c.title, lang)) + "</h3>" +
+        "<p>" + meta + "</p></div>";
+    }).join("");
     initReveal();
   }
 

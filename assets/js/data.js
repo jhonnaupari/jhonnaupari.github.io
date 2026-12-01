@@ -85,17 +85,18 @@ window.PAGES = {
     title: "Sobre mí",                      // título grande
     cv: {                                   // la caja de CV
       title: "Currículum (CV)",
-      note: "Mi formación y experiencia (PDF).",
-      button: "Descargar CV"
+      note: "Formación, experiencia, habilidades y certificaciones (PDF).",
+      button: "Ver CV"
     },
     bio: [                                  // tu biografía (un texto por párrafo)
       "Soy bachiller en Economía y Negocios Internacionales por la Universidad Peruana de Ciencias Aplicadas (UPC), donde formé parte del tercio superior. Tengo más de 1.5 años de experiencia en Planeamiento Financiero (FP&A) y control presupuestal en los sectores privado y público.",
       "Trabaje en el área de FP&A en Laureate Perú y antes en planeamiento y presupuesto en una institución del sector público. Estas experiencias me han permitido conocer distintas formas de trabajar con información financiera, analizar resultados y entender cómo se toman decisiones a partir de ellos. ",
       "En el camino he trabajado con presupuestos, proyecciones financieras, análisis de variaciones y estados de resultados (P&L). También he encontrado oportunidades para mejorar procesos y automatizar tareas mediante herramientas como Excel, VBA, Power Query y Power BI.",
-      "En paralelo a mi trabajo, dedico tiempo a profundizar en herramientas y métodos de análisis cuantitativo. Me interesa especialmente la econometría, el trabajo con microdatos y el uso de métodos de *machine learning* e inteligencia artificial en proyectos de investigación aplicada. Es un campo en el que sigo aprendiendo y que me gustaría desarrollar cada vez más."
+      "En paralelo a mi trabajo, dedico tiempo a profundizar en herramientas y métodos de análisis cuantitativo. Me interesa especialmente la econometría, el trabajo con microdatos y el uso de métodos de machine learning e inteligencia artificial en proyectos de investigación aplicada. Es un campo en el que sigo aprendiendo y que me gustaría desarrollar cada vez más."
     ],
     trayectoriaTitle: "Trayectoria",        // subtítulo de la experiencia
-    skillsTitle: "Con qué trabajo"          // subtítulo de las herramientas
+    skillsTitle: "Con qué trabajo",         // subtítulo de las herramientas
+    certsTitle: "Certificaciones"           // subtítulo de las certificaciones
   },
   projects: {                               // página "Proyectos"
     title: "Proyectos",
